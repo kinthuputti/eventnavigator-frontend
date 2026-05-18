@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useParams, useNavigate } from 'react-router-dom'
+import { Client } from '@stomp/stompjs'
 
 function EventDetail() {
   const [event, setEvent] = useState(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [notification, setNotification] = useState('')
   const { id } = useParams()
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
@@ -15,6 +17,27 @@ function EventDetail() {
       .then(res => setEvent(res.data))
       .catch(() => setError('Event not found.'))
   }, [id])
+
+  useEffect(() => {
+  const client = new Client({
+    brokerURL: 'ws://localhost:8080/ws',
+    onConnect: () => {
+      client.subscribe(`/topic/events/${id}`, (msg) => {
+        const data = JSON.parse(msg.body)
+        setNotification(`🔔 ${data.userName} just joined this event!`)
+        setTimeout(() => setNotification(''), 5000)
+        
+        // Update attendee count in real time
+        setEvent(prev => ({
+          ...prev,
+          currentAttendees: prev.currentAttendees + 1
+        }))
+      })
+    }
+  })
+  client.activate()
+  return () => client.deactivate()
+}, [id])
 
   const handleJoin = async () => {
     if (!token) {
@@ -47,6 +70,7 @@ function EventDetail() {
           <p>💰 {event.price === 0 ? 'Free' : `₹${event.price}`}</p>
           <p>📌 Status: {event.status}</p>
         </div>
+        {notification && <p style={styles.notification}>{notification}</p>}
         {message && <p style={styles.message}>{message}</p>}
         <button style={styles.button} onClick={handleJoin}>
           {token ? 'Join Event' : 'Login to Join'}
@@ -81,6 +105,7 @@ const styles = {
   title: { color: '#1a1a2e', margin: 0 },
   description: { color: '#444', lineHeight: '1.6' },
   details: { display: 'flex', flexDirection: 'column', gap: '0.5rem', color: '#555' },
+  notification: { backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '0.8rem', borderRadius: '8px', fontWeight: 'bold' },
   message: { color: '#e94560', fontWeight: 'bold' },
   button: {
     padding: '0.9rem',

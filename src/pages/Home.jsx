@@ -7,10 +7,13 @@ function Home() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    axios.get('http://localhost:8080/events')
-      .then(res => setEvents(res.data))
-      .catch(err => console.error(err))
-  }, [])
+  axios.get('http://localhost:8080/events')
+    .then(res => {
+      const data = Array.isArray(res.data) ? res.data : []
+      setEvents(data)
+    })
+    .catch(err => console.error(err))
+}, [])
 
   return (
     <div style={styles.container}>

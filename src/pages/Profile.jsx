@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 
 function Profile() {
   const [user, setUser] = useState(null)
+  const [joinedEvents, setJoinedEvents] = useState([])
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
@@ -16,7 +17,16 @@ function Profile() {
     axios.get('http://localhost:8080/user/profile', {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then(res => setUser(res.data))
+      .then(async res => {
+        setUser(res.data)
+        // Fetch joined event details
+        const ids = res.data.joinedEventIds || []
+        const eventPromises = ids.map(id =>
+          axios.get(`http://localhost:8080/events/${id}`).then(r => r.data)
+        )
+        const events = await Promise.all(eventPromises)
+        setJoinedEvents(events)
+      })
       .catch(() => setError('Failed to load profile.'))
   }, [])
 
@@ -39,10 +49,24 @@ function Profile() {
             <span>{user.location || 'Not set'}</span>
           </div>
           <div style={styles.row}>
-            <span style={styles.label}>Role</span>
-            <span>{user.role}</span>
+            <span style={styles.label}>Events Joined</span>
+            <span>{joinedEvents.length}</span>
           </div>
         </div>
+
+        {joinedEvents.length > 0 && (
+          <div style={styles.eventsSection}>
+            <h3 style={styles.eventsHeading}>My Events</h3>
+            {joinedEvents.map(event => (
+              <div key={event.id} style={styles.eventCard} onClick={() => navigate(`/events/${event.id}`)}>
+                <p style={styles.eventTitle}>{event.title}</p>
+                <p style={styles.eventMeta}>📍 {event.location}</p>
+                <p style={styles.eventMeta}>🗓 {new Date(event.dateTime).toLocaleDateString('en-IN')}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
         <button style={styles.button} onClick={() => {
           localStorage.removeItem('token')
           navigate('/login')
@@ -58,7 +82,6 @@ const styles = {
     backgroundColor: '#f5f5f5',
     display: 'flex',
     justifyContent: 'center',
-    alignItems: 'center',
     padding: '2rem',
   },
   card: {
@@ -67,11 +90,12 @@ const styles = {
     padding: '2.5rem',
     boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
     width: '100%',
-    maxWidth: '400px',
+    maxWidth: '500px',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     gap: '1rem',
+    height: 'fit-content',
   },
   avatar: {
     width: '80px',
@@ -97,6 +121,17 @@ const styles = {
   details: { width: '100%', display: 'flex', flexDirection: 'column', gap: '0.8rem', marginTop: '1rem' },
   row: { display: 'flex', justifyContent: 'space-between', padding: '0.8rem', backgroundColor: '#f5f5f5', borderRadius: '8px' },
   label: { color: '#666', fontWeight: 'bold' },
+  eventsSection: { width: '100%', marginTop: '1rem' },
+  eventsHeading: { color: '#1a1a2e', marginBottom: '0.8rem' },
+  eventCard: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: '8px',
+    padding: '1rem',
+    marginBottom: '0.8rem',
+    cursor: 'pointer',
+  },
+  eventTitle: { color: '#1a1a2e', fontWeight: 'bold', margin: '0 0 0.3rem' },
+  eventMeta: { color: '#666', fontSize: '0.85rem', margin: '0.2rem 0' },
   button: {
     width: '100%',
     padding: '0.9rem',
