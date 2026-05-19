@@ -12,7 +12,7 @@ function Register() {
 
   const handleRegister = async () => {
     try {
-      await axios.post('http://localhost:8080/auth/register', { name, email, password, location })
+      await axios.post('https://eventnavigator-production.up.railway.app/auth/register', { name, email, password, location })
       navigate('/login')
     } catch (err) {
       setError('Registration failed. Email may already be taken.')

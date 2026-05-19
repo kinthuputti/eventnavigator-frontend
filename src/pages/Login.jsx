@@ -10,7 +10,7 @@ function Login() {
 
   const handleLogin = async () => {
     try {
-      const res = await axios.post('http://localhost:8080/auth/login', { email, password })
+      const res = await axios.post('https://eventnavigator-production.up.railway.app/auth/login', { email, password })
       localStorage.setItem('token', res.data.token)
       navigate('/')
     } catch (err) {

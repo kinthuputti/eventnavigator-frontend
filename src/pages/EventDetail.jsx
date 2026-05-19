@@ -13,14 +13,14 @@ function EventDetail() {
   const token = localStorage.getItem('token')
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/events/${id}`)
+    axios.get(`https://eventnavigator-production.up.railway.app/events/${id}`)
       .then(res => setEvent(res.data))
       .catch(() => setError('Event not found.'))
   }, [id])
 
   useEffect(() => {
   const client = new Client({
-    brokerURL: 'ws://localhost:8080/ws',
+    brokerURL: 'wss://eventnavigator-production.up.railway.app/ws',
     onConnect: () => {
       client.subscribe(`/topic/events/${id}`, (msg) => {
         const data = JSON.parse(msg.body)
@@ -45,7 +45,7 @@ function EventDetail() {
       return
     }
     try {
-      const res = await axios.post(`http://localhost:8080/events/${id}/join`, {}, {
+      const res = await axios.post(`https://eventnavigator-production.up.railway.app/events/${id}/join`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       })
       setMessage(res.data)

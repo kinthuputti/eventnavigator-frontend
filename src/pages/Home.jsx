@@ -7,7 +7,7 @@ function Home() {
   const navigate = useNavigate()
 
   useEffect(() => {
-  axios.get('http://localhost:8080/events')
+  axios.get('https://eventnavigator-production.up.railway.app/events')
     .then(res => {
       const data = Array.isArray(res.data) ? res.data : []
       setEvents(data)

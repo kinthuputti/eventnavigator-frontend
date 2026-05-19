@@ -20,7 +20,7 @@ function Admin() {
   }, [])
 
   const fetchEvents = () => {
-    axios.get('http://localhost:8080/events')
+    axios.get('https://eventnavigator-production.up.railway.app/events')
       .then(res => setEvents(res.data))
   }
 
@@ -39,13 +39,13 @@ function Admin() {
       }
 
       if (editId) {
-        await axios.put(`http://localhost:8080/events/${editId}`, payload, {
+        await axios.put(`https://eventnavigator-production.up.railway.app/events/${editId}`, payload, {
           headers: { Authorization: `Bearer ${token}` }
         })
         setMessage('Event updated successfully!')
         setEditId(null)
       } else {
-        await axios.post('http://localhost:8080/events', payload, {
+        await axios.post('https://eventnavigator-production.up.railway.app/events', payload, {
           headers: { Authorization: `Bearer ${token}` }
         })
         setMessage('Event created successfully!')
@@ -64,7 +64,7 @@ function Admin() {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this event?')) return
     try {
-      await axios.delete(`http://localhost:8080/events/${id}`, {
+      await axios.delete(`https://eventnavigator-production.up.railway.app/events/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       setMessage('Event deleted!')

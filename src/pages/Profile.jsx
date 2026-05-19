@@ -14,7 +14,7 @@ function Profile() {
       navigate('/login')
       return
     }
-    axios.get('http://localhost:8080/user/profile', {
+    axios.get('https://eventnavigator-production.up.railway.app/user/profile', {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(async res => {
@@ -22,7 +22,7 @@ function Profile() {
         // Fetch joined event details
         const ids = res.data.joinedEventIds || []
         const eventPromises = ids.map(id =>
-          axios.get(`http://localhost:8080/events/${id}`).then(r => r.data)
+          axios.get(`https://eventnavigator-production.up.railway.app/events/${id}`).then(r => r.data)
         )
         const events = await Promise.all(eventPromises)
         setJoinedEvents(events)

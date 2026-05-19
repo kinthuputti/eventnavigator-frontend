@@ -19,7 +19,7 @@ function NearbyEvents() {
       async (position) => {
         const { latitude, longitude } = position.coords
         try {
-          const res = await axios.get('http://localhost:8080/events/nearby', {
+          const res = await axios.get('https://eventnavigator-production.up.railway.app/events/nearby', {
             params: { lat: latitude, lon: longitude, radius: 50 },
             headers: { Authorization: `Bearer ${token}` }
           })
